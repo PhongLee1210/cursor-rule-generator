@@ -1,0 +1,82 @@
+---
+description: This rule applies when writing or updating functions, methods, classes, or complex code blocks that will be used by other developers or require maintenance. Use when: creating public APIs, implementing complex business logic, writing utility functions, or documenting edge cases. Ensures code is self-documenting and maintainable through clear JSDoc comments.
+globs: 
+alwaysApply: false
+---
+
+# Documentation Comments Standard
+
+## Critical Rules
+
+- Add JSDoc comments to all public functions, methods, and classes
+- Include @param tags for each parameter with type and description
+- Include @returns tag describing the return value and its type
+- Include @throws tag if the function can throw errors
+- Document edge cases and assumptions in the description
+- Use markdown formatting in comments for better readability
+- Update comments when changing function signatures or behavior
+
+## Examples
+
+<example>
+  /**
+   * Calculates the total price including tax and applies any applicable discounts.
+   * 
+   * This function handles percentage-based discounts and ensures the final price
+   * never goes below zero.
+   * 
+   * @param basePrice - The initial price before tax and discounts (must be positive)
+   * @param taxRate - Tax rate as a decimal (e.g., 0.1 for 10%)
+   * @param discountPercent - Optional discount percentage (0-100)
+   * @returns The final price including tax and discounts
+   * @throws {Error} If basePrice is negative or taxRate is invalid
+   * 
+   * @example
+   * ```typescript
+   * const total = calculateTotal(100, 0.1, 10); // Returns 99 (100 * 1.1 - 10%)
+   * ```
+   */
+  function calculateTotal(
+    basePrice: number,
+    taxRate: number,
+    discountPercent: number = 0
+  ): number {
+    if (basePrice < 0) {
+      throw new Error('Base price must be positive');
+    }
+    if (taxRate < 0 || taxRate > 1) {
+      throw new Error('Tax rate must be between 0 and 1');
+    }
+    
+    const priceWithTax = basePrice * (1 + taxRate);
+    const discount = priceWithTax * (discountPercent / 100);
+    return Math.max(0, priceWithTax - discount);
+  }
+</example>
+
+<example type="invalid">
+  // Missing JSDoc entirely
+  function calculateTotal(basePrice: number, taxRate: number, discountPercent: number = 0): number {
+    const priceWithTax = basePrice * (1 + taxRate);
+    const discount = priceWithTax * (discountPercent / 100);
+    return Math.max(0, priceWithTax - discount);
+  }
+  
+  // Incomplete JSDoc
+  /**
+   * Calculates total
+   */
+  function processOrder(order: Order): void {
+    // Complex logic without documentation
+  }
+  
+  // No parameter descriptions
+  /**
+   * Does something with user data
+   * @param id
+   * @param data
+   */
+  function updateUser(id: string, data: UserData): Promise<User> {
+    // Implementation
+  }
+</example>

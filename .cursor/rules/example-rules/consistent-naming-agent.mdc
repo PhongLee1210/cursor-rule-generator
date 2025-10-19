@@ -1,0 +1,60 @@
+---
+description: This rule applies when creating, modifying, or reviewing TypeScript code where naming conventions are important for consistency. Use when: defining new variables, functions, classes, or interfaces; refactoring code to improve naming; reviewing pull requests for naming consistency; or establishing project conventions. This ensures consistent, readable naming across the codebase following industry standards.
+globs: 
+alwaysApply: false
+---
+
+# TypeScript Naming Conventions
+
+## Critical Rules
+
+- Use camelCase for variables, functions, and method names
+- Use PascalCase for classes, interfaces, type aliases, and enums
+- Use UPPER_SNAKE_CASE for constants and enum values
+- Use descriptive names that clearly indicate purpose
+- Prefix boolean variables with is, has, should, or can when appropriate
+- Avoid single-letter variable names except for common loop iterators (i, j, k)
+
+## Examples
+
+<example>
+  // Good naming conventions
+  const userName = 'John Doe';
+  const MAX_RETRY_COUNT = 3;
+  let isAuthenticated = false;
+  
+  class UserManager {
+    private userList: User[] = [];
+    
+    addUser(user: User): void {
+      this.userList.push(user);
+    }
+  }
+  
+  interface DatabaseConfig {
+    host: string;
+    port: number;
+  }
+  
+  type UserId = string;
+</example>
+
+<example type="invalid">
+  // Bad naming conventions
+  const UserName = 'John Doe'; // Should be camelCase
+  const maxretrycount = 3; // Constants should be UPPER_SNAKE_CASE
+  let authenticated = false; // Boolean should have is/has prefix
+  
+  class usermanager { // Should be PascalCase
+    private ul: User[] = []; // Unclear abbreviation
+    
+    au(u: User): void { // Cryptic naming
+      this.ul.push(u);
+    }
+  }
+  
+  interface database_config { // Should be PascalCase, not snake_case
+    h: string; // Single letter, unclear
+    p: number;
+  }
+</example>

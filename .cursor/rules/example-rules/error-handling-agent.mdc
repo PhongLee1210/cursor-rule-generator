@@ -1,0 +1,120 @@
+---
+description: This rule applies when working with asynchronous operations, API calls, file I/O, database queries, or any operation that can fail. Use when: implementing network requests, handling user input, parsing data, accessing external resources, or writing defensive code. Ensures applications gracefully handle failures and provide meaningful feedback rather than crashing.
+globs: 
+alwaysApply: false
+---
+
+# Graceful Error Handling
+
+## Critical Rules
+
+- Use try-catch blocks for all async operations and operations that can throw
+- Never let errors fail silently - log them at minimum
+- Provide meaningful error messages that help with debugging
+- Return null, undefined, or a default value instead of throwing when appropriate
+- Use custom error types for domain-specific errors
+- Clean up resources (close connections, files) in finally blocks
+- Validate input parameters before processing
+- Handle network timeouts and retries for external API calls
+
+## Examples
+
+<example>
+  // Good error handling with try-catch and meaningful errors
+  async function fetchUserProfile(userId: string): Promise<User | null> {
+    if (!userId) {
+      console.error('Invalid userId provided');
+      return null;
+    }
+    
+    try {
+      const response = await fetch(`/api/users/${userId}`, {
+        timeout: 5000
+      });
+      
+      if (!response.ok) {
+        console.error(`Failed to fetch user ${userId}: ${response.statusText}`);
+        return null;
+      }
+      
+      const user = await response.json();
+      return user;
+    } catch (error) {
+      if (error instanceof TypeError) {
+        console.error('Network error while fetching user:', error.message);
+      } else {
+        console.error('Unexpected error fetching user:', error);
+      }
+      return null;
+    }
+  }
+  
+  // Custom error types for better error handling
+  class ValidationError extends Error {
+    constructor(message: string, public field: string) {
+      super(message);
+      this.name = 'ValidationError';
+    }
+  }
+  
+  function validateEmail(email: string): void {
+    if (!email.includes('@')) {
+      throw new ValidationError('Email must contain @ symbol', 'email');
+    }
+  }
+  
+  // Resource cleanup in finally block
+  async function processFile(path: string): Promise<void> {
+    let fileHandle;
+    try {
+      fileHandle = await openFile(path);
+      await processContent(fileHandle);
+    } catch (error) {
+      console.error(`Error processing file ${path}:`, error);
+      throw error;
+    } finally {
+      if (fileHandle) {
+        await fileHandle.close();
+      }
+    }
+  }
+</example>
+
+<example type="invalid">
+  // No error handling - will crash on failure
+  async function fetchUserProfile(userId: string): Promise<User> {
+    const response = await fetch(`/api/users/${userId}`);
+    return await response.json(); // What if response is not OK?
+  }
+  
+  // Silent failure - errors are swallowed
+  async function saveData(data: any): Promise<void> {
+    try {
+      await database.save(data);
+    } catch (error) {
+      // Error ignored - no logging or handling
+    }
+  }
+  
+  // Vague error messages
+  async function updateSettings(settings: Settings): Promise<void> {
+    try {
+      await api.update(settings);
+    } catch (error) {
+      throw new Error('Something went wrong'); // Not helpful!
+    }
+  }
+  
+  // No input validation
+  function divide(a: number, b: number): number {
+    return a / b; // What if b is 0?
+  }
+  
+  // Resource leak - file never closed on error
+  async function readConfig(path: string): Promise<Config> {
+    const file = await openFile(path);
+    const content = await file.read(); // If this throws, file is never closed
+    await file.close();
+    return JSON.parse(content);
+  }
+</example>
